@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Todo Application</title>
+</head>
+<body>
+    <h1>My Todo List</h1>
+    <h2>Add a task</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Add task</button>
+    </form>
+
+    <h2>All Tasks</h2>
+    {% for task in tasks %}
+    <div>
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description }}</p>
+        <p>Priority: {{ task.priority }}</p>
+        <p>Due Date: {{ task.due_date|default:"No deadline" }}</p>
+        {% if task.completed %}
+        <p>Status: Completed</p>
+        {% else %}
+        <p>Status: Pending</p>
+        <form method="post" action="{% url 'complete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit" aria-label="Mark complete">✓</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'delete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+        </form>
+        <hr>
+    </div>
+    {% empty %}
+    <p>No tasks available. Add your first task!</p>
+    {% endfor %}
+</body>
+</html>
